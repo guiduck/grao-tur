@@ -1,0 +1,53 @@
+#atlas.water-view #detail>:not(.water-panel):not(#back),
+.water-view #tools3,.water-view #paper,.water-view #mapSource{display:none}
+.water-view #relief{visibility:hidden;pointer-events:none}
+#atlas.water-view #detail:not([hidden]){
+ width:37%;padding:13vh 4vw 5vh 1vw;overflow-y:auto;justify-content:flex-start;
+ background:none;scrollbar-width:thin;overscroll-behavior:contain
+}
+.water-view #back{flex:none;margin-top:auto}
+.water-panel{width:100%;margin:clamp(15px,3vh,42px) 0 auto}
+.water-panel>.small,.water-caption>.small{color:var(--red)}
+#detail .water-panel h2{margin:.28em 0 .55em;font-size:clamp(32px,3.55vw,70px)}
+.water-panel nav{border-top:1px solid #66523766}
+.water-panel nav button{display:flex;align-items:center;gap:1em;width:100%;text-align:left;font-size:clamp(16px,1.45vw,27px);height:clamp(39px,5.9vh,64px);border-bottom:1px solid #66523744}
+.water-panel nav button span{font-size:.62em;letter-spacing:.15em}
+.water-panel nav button i{margin-left:auto;font:normal .88em Georgia;opacity:.45}
+.water-panel nav button:hover,.water-panel nav button[aria-pressed=true]{color:var(--red)}
+.water-panel nav button[aria-pressed=true]{border-color:currentColor}
+.water-panel nav button[aria-pressed=true] i{opacity:1}
+.water-panel nav button[aria-pressed=true] span{font-weight:bold}
+.water-info{margin-top:2vh}
+#detail .water-panel p{display:block;line-height:1.46;font-size:clamp(15px,1.1vw,20px);margin:.8em 0}
+.water-panel a{font-size:clamp(13px,.95vw,17px);color:var(--red)}
+.water-figure{position:absolute;inset:11% 38% 5% 0;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;align-items:center;justify-items:center;text-align:center;animation:reveal .65s both}
+.water-caption h3{font-weight:400;letter-spacing:-.04em;font-size:clamp(27px,3vw,56px);margin:.15em 0 0}
+.water-window{cursor:grab;touch-action:none;position:relative;width:100%;height:100%;min-height:0;display:grid;place-items:center}
+.water-window:active{cursor:grabbing}
+.water-window canvas{position:absolute;inset:0;width:100%;height:100%;mask-image:radial-gradient(ellipse 51% 51%,black 64%,transparent 98%)}
+.water-controls:not([hidden]){display:flex;align-items:center;gap:.45em}
+.water-controls button:not(.small){font-size:22px;width:44px;height:44px}
+.water-figure>small{font:italic clamp(12px,1vw,17px) Georgia;color:#73624b}
+@media(max-aspect-ratio:1/1){
+ #atlas.water-view #detail:not([hidden]){inset:auto 0 0 0;width:100%;height:51%;padding:1vh 7vw 3vh}
+ .water-figure{inset:11% 0 52%}
+ .water-caption h3{font-size:23px}
+ .water-figure>small{font-size:11px}
+ .water-controls button:not(.small){height:31px}
+ .water-panel{margin:1vh 0 auto}
+ .water-panel nav button{height:clamp(35px,4.15vh,44px)}
+ .water-info{margin-top:1.3vh}
+ .water-panel>.small{display:none}
+ .water-caption>.small{font-size:8px;letter-spacing:.12em}
+ #detail .water-panel h2{font-size:27px;margin:.08em 0 .38em}
+ #detail .water-panel p{font-size:14px;line-height:1.3;margin:.5em 0}
+}
+@media(max-height:590px) and (orientation:landscape){
+ #atlas.water-view #detail:not([hidden]){padding-top:76px}
+ .water-figure{top:19%;bottom:7%}
+ .water-caption h3{font-size:24px}
+ .water-controls button:not(.small){height:30px}
+ .water-figure>small{font-size:11px}
+}
+.water-info button{margin-left:1em;text-decoration:underline;text-underline-offset:4px;color:var(--red);font-size:clamp(13px,.95vw,17px)}
+

@@ -1,0 +1,17 @@
+/* The original, accessible controls remain the layout and fallback. */
+.brand.await-drop{animation:none;visibility:hidden}
+#post[data-has-model=true]:not(.has-plank){visibility:hidden}
+.brand[data-has-model=true]{animation:none;filter:none;transform:none}
+.brand[data-has-model=true]:not(.has-plank) .timber,.brand[data-has-model=true]:not(.has-plank) i{visibility:hidden}
+.brand.has-plank .timber,.brand.has-plank i,#post.has-plank .pole{opacity:0}
+#post.has-plank .arrow{color:transparent;text-shadow:none;filter:none;z-index:2}
+#post.has-plank .arrow:before,#post.has-plank .arrow:after{display:none}
+.sign-model{
+  position:absolute;display:block;pointer-events:none;z-index:1;
+  filter:drop-shadow(3px 8px 5px #381c0f42) drop-shadow(0 20px 16px #40261726)
+}
+.brand .sign-model{filter:drop-shadow(1px 5px 3px #28150336) drop-shadow(0 18px 12px #40261732)}
+@media (forced-colors:active){
+  #post.has-plank .arrow{color:ButtonText;background:ButtonFace}
+  #post .sign-model{visibility:hidden}
+}

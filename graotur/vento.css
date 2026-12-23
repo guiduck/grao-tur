@@ -1,0 +1,17 @@
+#land .canopy,#land .limb,#land .sprig{position:absolute;top:0;left:0;pointer-events:none}
+#land .canopy{transform-origin:0 0}
+#land .limb{animation:branch-wind var(--period) var(--phase) ease-in-out infinite alternate}
+#land .sprig{background:url(chegada.jpg) no-repeat;background-size:1672px 941px;mask-size:100% 100%}
+.portrait-twig .overhang{translate:var(--twig-x) -47px;scale:.54}
+@keyframes branch-wind{
+  0%{transform:rotateZ(calc(-.34 * var(--bend))) rotateY(-2deg)}
+  21%{transform:rotateZ(calc(.53 * var(--bend))) rotateY(3deg)}
+  34%{transform:rotateZ(calc(.21 * var(--bend))) rotateX(-4deg)}
+  48%{transform:rotateZ(var(--bend)) rotateX(3deg)}
+  68%{transform:rotateZ(calc(-.59 * var(--bend))) rotateY(5deg)}
+  80%{transform:rotateZ(calc(-.22 * var(--bend))) rotateX(2deg)}
+  100%{transform:rotateZ(calc(-.79 * var(--bend))) rotateY(-3deg)}
+}
+body.opening #land .canopy{opacity:calc(1 - var(--mix))}
+body:is(.opening,[data-step="3"],:has(dialog[open])) #land .limb{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#land .canopy{display:none}}

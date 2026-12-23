@@ -1,0 +1,12 @@
+# Workspace also contains Blender sources, local previews and experiments.
+/*
+!/.gitignore
+!/.gitattributes
+!/index.html
+!/graotur/
+!/deploy/
+!/README-grao-tur.md
+**/.env*
+**/node_modules/
+**/Thumbs.db
+**/.DS_Store
