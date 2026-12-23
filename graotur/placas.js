@@ -3,9 +3,14 @@
 function initPlacas() {
   const T=window.THREE, brand=document.querySelector('.brand'), post=document.getElementById('post');
   if(!T?.ExtrudeGeometry||!brand||!post||brand.dataset.hasModel)return;
-  const canvas=document.createElement('canvas'), gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+  const surfaceGL=document.createElement('canvas'), gl=surfaceGL.getContext('webgl2',{alpha:true,antialias:true});
   if(!gl)return;
-  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true,antialias:true});
+  const renderer=new T.WebGLRenderer({canvas:surfaceGL,context:gl,alpha:true,antialias:true});
+  // WebKit can lose the transparent WebGL layer when it moves between
+  // the fixed welcome and the sticky menu. Composite each painted frame
+  // into a stable 2D layer there, keeping the same geometry and hit areas.
+  const canvas=navigator.vendor==='Apple Computer, Inc.'?document.createElement('canvas'):surfaceGL;
+  const copy=canvas!==surfaceGL&&canvas.getContext('2d');
   brand.dataset.hasModel='true';
   post.dataset.hasModel='true';
   canvas.className='sign-model';canvas.ariaHidden='true';
@@ -250,6 +255,7 @@ function initPlacas() {
     canvas.style.width=width+'px';canvas.style.height=height+'px';
     const ratio=Math.min(devicePixelRatio*1.12,2.4,Math.sqrt(1300000/(width*height)));
     renderer.setDrawingBufferSize(width,height,ratio);
+    if(copy){canvas.width=surfaceGL.width;canvas.height=surfaceGL.height}
     camera.aspect=width/height;
     camera.position.z=30;camera.fov=2*Math.atan(height/(60*u))*180/PI;camera.updateProjectionMatrix();
     home.visible=links.visible=intro;menu.visible=!intro;
@@ -300,7 +306,12 @@ function initPlacas() {
         a.face.emissive.setRGB(.128*a.hover,.054*a.hover,.012*a.hover);
       });
     }
-    renderer.render(scene,camera);host.classList.add('has-plank');
+    renderer.render(scene,camera);
+    if(copy){
+      copy.globalCompositeOperation='copy';
+      copy.drawImage(surfaceGL,0,0);
+    }
+    host.classList.add('has-plank');
     if(animate&&!still)request();
   }
   const observer=new ResizeObserver(()=>{resize=true;request()});
@@ -319,13 +330,13 @@ function initPlacas() {
   addEventListener('resize',()=>{resize=true;request()});
   document.addEventListener('visibilitychange',request);
   reduce.addEventListener('change',request);
-  canvas.addEventListener('webglcontextlost',()=>{
+  surfaceGL.addEventListener('webglcontextlost',()=>{
     host?.classList.remove('has-plank');
     delete brand.dataset.hasModel;
     delete post.dataset.hasModel;
     brand.style.removeProperty('animation');
   });
-  canvas.addEventListener('webglcontextrestored',()=>{
+  surfaceGL.addEventListener('webglcontextrestored',()=>{
     brand.dataset.hasModel='true';
     post.dataset.hasModel='true';
     brand.classList.remove('await-drop');

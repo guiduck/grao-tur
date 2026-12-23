@@ -41,8 +41,10 @@ details button{text-decoration:underline}
 #openGuide{position:absolute;right:var(--edge);top:13%;border-bottom:1px solid;padding:6px 0;z-index:2}
 .zoom #openGuide{display:none}
 @media(max-aspect-ratio:1/1){
-#openGuide{top:62%;left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;background:var(--paper)}
+#openGuide{top:auto;right:3%;bottom:var(--index-bottom);width:calc(94% / var(--index-cols));height:var(--index-height);border:0;white-space:nowrap;color:var(--red);letter-spacing:.12em}
+#openGuide:before{content:"";position:absolute;inset:4px 3px;z-index:-1;border:1px solid #9d39245c;border-radius:30px;background:var(--paper)}
 summary{display:grid;grid-template-columns:1fr 25px;gap:6px}
 summary strong{grid-row:2}summary:after{grid-area:1/2/3/3}
 }
-@media(orientation:landscape) and (max-width:800px){#openGuide{top:19%;right:2%;left:auto;transform:none;background:var(--paper)}}
+@media(orientation:portrait),(max-height:570px){#openGuide span{display:none}}
+@media(orientation:landscape) and (max-height:570px){#openGuide{top:max(62px,19%);right:var(--edge);padding:10px;background:var(--paper);border-radius:22px;border:1px solid #9d39245c;color:var(--red)}}

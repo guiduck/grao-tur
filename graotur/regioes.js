@@ -258,7 +258,7 @@ async function reliefAtlas(T,host,select,highlight){
    hotel.position.copy(anchor);hotel.scale.setScalar(anchor.k);
    hotel.visible=false;city.add(hotel);
  }
- let W,H,portrait,current=-1,zone=-1,hover=-1,job=0,raf=0,drag=null,flight=null,pose;
+ let W,H,portrait,markerBottom,current=-1,zone=-1,hover=-1,job=0,raf=0,drag=null,flight=null,pose;
  const scenePins=[],little=[],big=[];
  const button=(root,i,label,action,over)=>{
    if(root===host&&action===select&&i>=6)label=spots[i][2];
@@ -377,6 +377,7 @@ async function reliefAtlas(T,host,select,highlight){
  }
  function resize(){
    W=host.clientWidth;H=host.clientHeight;portrait=W<=H;
+   markerBottom=null;
    const ratio=min(devicePixelRatio,1.7,Math.sqrt(1800000/(W*H)));
    render.setSize(Math.round(W*ratio),Math.round(H*ratio),false);
    rt.setSize(view.width,view.height);
@@ -392,12 +393,15 @@ async function reliefAtlas(T,host,select,highlight){
  let visible=[];
  function markers(list,points,show){
    const centers=[];
-   const bottom=portrait?H*(current<0?.73:.49):current<0?min(.84*H,H-88):.84*H;
+   if(show&&current<0&&!atlas.classList.contains('zoom')){
+     markerBottom??=portrait?min(.72*H,$('#tools3').offsetTop-20):min(.84*H,H-88);
+   }
+   const bottom=current<0?(markerBottom??.72*H):portrait?.49*H:.84*H;
    list.forEach((b,i)=>{
      b.hidden=!show;if(!show)return;
      let [x,y,z]=project(points[i]);
      if(list===scenePins&&i===6&&pose[3]>=base()[3]*.76&&x<.061*W&&z<1){x=.061*W;y=clamp(y,90,H*.69)}
-     else if(list===scenePins&&i===2){x=.85*W;y=.34*H;b.classList.add('far')}
+     else if(list===scenePins&&i===2){x=!portrait&&H<=570?.70*W:.85*W;y=.34*H;b.classList.add('far')}
      else if(z>1||z< -1||x<0||x>W||y<0||y>H){b.hidden=true;return}
      const origin=[x,y];
      if(list===scenePins&&i!==2){
@@ -413,7 +417,7 @@ async function reliefAtlas(T,host,select,highlight){
      centers.push([x,y]);b.style.left=x+'px';b.style.top=y+'px';
      const halfLabel=min(W/2,20+4.3*b.dataset.label.length);
      b.style.setProperty('--label-x',clamp(x,halfLabel,W-halfLabel)-x+'px');
-     const dx=origin[0]-x,dy=origin[1]-y;
+     const dx=origin[0]-x,dy=min(origin[1],bottom)-y;
      b.style.setProperty('--stem',hypot(dx,dy)+'px');b.style.setProperty('--angle',Math.atan2(dy,dx)+'rad');
      visible.push([origin[0],origin[1],i]);
    });
@@ -582,12 +586,29 @@ async function reliefAtlas(T,host,select,highlight){
    const d=base()[3];
    return current<0?clamp(r,202*max(1,.75/cam.aspect),d*1.19):clamp(r,d*.27,d*1.95);
  }
+ // The remote vineyard has its own jump marker. Bound free exploration to
+ // the local sites in the same compressed coordinates used by the relief.
+ const localSites=pins.filter((_,i)=>i!==2).map(compress);
+ const bounds=['x','z'].map(axis=>{
+   const values=localSites.map(p=>p[axis]);
+   return [min(...values)-200,max(...values)+200];
+ });
+ function constrainAtlas(p){
+   if(current>=0)return;
+   const [cx,,cz,wide]=base();
+   const detail=smooth(clamp((1-p[3]/wide)/.72,0,1));
+   const limit=(v,c,[lo,hi])=>clamp(v,lerp(c-210,lo,detail),lerp(c+210,hi,detail));
+   p[0]=limit(p[0],cx,bounds[0]);
+   p[2]=limit(p[2],cz,bounds[1]);
+   p[1]=surface(p[0],p[2])*detail;
+ }
  function control(action){
    if(flight||current===1&&!decoded||current<0&&chosen>=0)return;
    if(action==='reset'){go(base(),850);return}
    const p=pose.slice();
    if(action==='left'||action==='right')p[4]+=action==='left'?-.45:.45;
    else p[3]=limitZoom(p[3]*(action==='in'?.72:1.39));
+   constrainAtlas(p);
    go(p,320);
  }
  $('#tools3').hidden=false;
@@ -609,9 +630,9 @@ async function reliefAtlas(T,host,select,highlight){
  function pan(dx,dy){
    const scale=2*pose[3]*Math.tan(cam.fov*PI/360)/H;
    const lateral=-dx*scale,forward=dy*scale/sin(pose[5]),a=pose[4];
-   pose[0]=clamp(drag.cx+lateral*cos(a)-forward*sin(a),-980,870);
-   pose[2]=clamp(drag.cz-lateral*sin(a)-forward*cos(a),-870,1230);
-   pose[1]=surface(pose[0],pose[2]);
+   pose[0]=drag.cx+lateral*cos(a)-forward*sin(a);
+   pose[2]=drag.cz-lateral*sin(a)-forward*cos(a);
+   constrainAtlas(pose);
  }
  view.onpointerdown=e=>{
    if(flight||e.button!==0)return;
@@ -625,7 +646,7 @@ async function reliefAtlas(T,host,select,highlight){
      if(!pointers.has(e.pointerId))return;
      pointers.set(e.pointerId,[e.clientX,e.clientY]);
      if(drag.span!=null){
-       if(pointers.size>=2){pose[3]=limitZoom(drag.r*drag.span/max(2,pinchSpan()));draw()}
+       if(pointers.size>=2){pose[3]=limitZoom(drag.r*drag.span/max(2,pinchSpan()));constrainAtlas(pose);draw()}
        return;
      }
      const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
@@ -682,6 +703,7 @@ async function reliefAtlas(T,host,select,highlight){
      const next=limitZoom(pose[3]*exp(d*(current<0?-.00165:.0012)));
      if(next!==pose[3]){
        pose[3]=next;
+       constrainAtlas(pose);
        wheeling=true;clearTimeout(wheelEnd);
        wheelEnd=setTimeout(()=>{wheeling=false;draw()},120);
        draw();

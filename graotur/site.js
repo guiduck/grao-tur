@@ -34,6 +34,7 @@ function openLandscape(){
  Promise.allSettled(assets).then(()=>requestAnimationFrame(()=>requestAnimationFrame(async()=>{
    try{await startSign?.()}catch(error){fallback(error);grain()}
    document.documentElement.classList.remove('starting');
+   measureStages();
    const hills=new Image();
    hills.fetchPriority='low';
    hills.src='graotur/serra.jpg';
@@ -287,6 +288,7 @@ function atlasLoaded(){
 }
 advance.onclick=finishCrossing;
 const heroBoard=$('.brand');
+const fixedWelcome=matchMedia('(pointer:coarse),(max-aspect-ratio:1/1)');
 const historyCopy=document.querySelectorAll('#historyBook .chronicle > :not(.plates)');
 const bg=$('.panorama'),land=$('#land'),post=$('#post'),startButton=$('.down'),welcome=$('.welcome'),story=$('.story');
 let stageHeight=sections[0].getBoundingClientRect().height,visualY=-1,lastTravel=0;
@@ -364,7 +366,11 @@ function scrollScene(){
  land.style.transform=still?'none':'scale('+(1.08-.08*a)+')';
  startButton.style.opacity=Math.max(0,1-a/.28);
  startButton.inert=a>=.28;
- welcome.style.translate=still?'none':'0 '+(-a*21)+'vh';
+ startButton.style.visibility=a>=.28?'hidden':'';
+ const pinned=fixedWelcome.matches;
+ welcome.style.opacity=pinned?1-smooth(.01,.32):1;
+ welcome.style.visibility=pinned&&a>=.32?'hidden':'';
+ welcome.style.translate=still||pinned?'none':'0 '+(-a*21)+'vh';
  post.style.translate=travel>0||still?'':'0 '+(1-a)*26+'vh';
  story.style.opacity=(still?1:smooth(.69,.99))*(1-ease(0,.26));
 }
@@ -388,11 +394,19 @@ addEventListener('scroll',()=>{
 addEventListener('keyup',queueCheckpoint);
 document.addEventListener('close',queueCheckpoint,true);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueCheckpoint()});
-addEventListener('resize',()=>{
+function measureStages(){
+ const previous=stops.findIndex(y=>Math.abs(y-visualY)<=stopTolerance);
+ const oldHeight=stageHeight;
  stageHeight=sections[0].getBoundingClientRect().height;
  stops=sections.map(section=>section.offsetTop);
+ if(oldHeight!==stageHeight&&previous>=0&&!scrollFrame&&!touching&&stops[previous]!==scrollY){
+   paintTrip(stops[previous]);
+ }
  schedule();queueCheckpoint();
-});
+}
+// Deferred scripts can run before WebKit applies the final viewport styles.
+new ResizeObserver(measureStages).observe(sections[0]);
+addEventListener('resize',measureStages);
 reduced.addEventListener('change',schedule);scrollScene();
 
 const scene=$('#scene'), tour=$('#tour');
