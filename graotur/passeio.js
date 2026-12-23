@@ -9,10 +9,13 @@ function startTour(mode,root){
  const between=(a,b)=>a+(b-a)*rand();
  const stops=church?['Fachada','Entrada','Arco','Altar','Capela','Sacristia','Galeria esquerda','Coro','Galeria direita','Vista do coro','Púlpito esquerdo','Púlpito direito','Nave','Pia batismal','Placas da paróquia','Altar da capela']:['Primeiras mudas','Duas colheitas','Grande Ouro'];
  let zoom=1,zoomTarget=1,zoomTools;
- let domeButton,lookUp=false,domeMix=0;
- function focusDome(on){
-   if(on!==lookUp)plan.detail(on);
+ let domeButton,lookUp=false,domeMix=0,angel=0,angelMix=0,approach=0;
+ const angelButtons=[];
+ function focusDetail(on,side=0){
+   if(!!(on||side)!==!!(lookUp||angel))plan.detail(!!(on||side));
    lookUp=on;
+   angel=side;
+   angelButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(side===2*i-1)));
    viewX=viewY=0;zoomTarget=1;
    domeButton.textContent=on?'Voltar ao altar':'Ver a pomba';
    draw();
@@ -25,6 +28,11 @@ function startTour(mode,root){
    draw();
  }
  function turn(x,y){
+   if(angel){
+     viewX=T.MathUtils.clamp(x,-.5,.5);
+     viewY=T.MathUtils.clamp(y,-.26,.26);
+     draw();return;
+   }
    const tight=target===13||target===14;
    const arc=lookUp?.44:!church?.20:!entered?.21:tight?.91:1.83;
    viewX=T.MathUtils.clamp(x,-arc,arc);
@@ -109,7 +117,8 @@ function startTour(mode,root){
    n=Math.max(0,Math.min(stops.length-1,n));
    if(church){
      if(!entered&&n>0)return;
-     focusDome(false);
+     focusDetail(false);
+     angelButtons.forEach(b=>b.hidden=n!==15);
      domeButton.hidden=n!==3;
      zoomTools.hidden=n===0;
      if(n===0&&entered){
@@ -139,14 +148,23 @@ function startTour(mode,root){
    for(const [symbol,label,fn] of [
      ['−','Afastar',()=>magnify(1/1.18)],['+','Aproximar',()=>magnify(1.18)],
      ['↶','Olhar à esquerda',()=>turn(viewX+.23,viewY)],['↷','Olhar à direita',()=>turn(viewX-.23,viewY)],
-     ['⌂','Recentrar',()=>focusDome(false)]
+     ['⌂','Recentrar',()=>focusDetail(false)]
    ]){
      const b=document.createElement('button');b.title=label;b.setAttribute('aria-label',label);b.textContent=symbol;b.onclick=fn;zoomTools.append(b);
    }
    domeButton=document.createElement('button');
    domeButton.className='dome-view';
-   domeButton.onclick=()=>focusDome(!lookUp);
+   domeButton.onclick=()=>focusDetail(!lookUp);
    zoomTools.append(domeButton);
+   for(const side of [-1,1]){
+     const b=document.createElement('button');
+     b.className='angel-view';
+     b.textContent=side<0?'Anjo E':'Anjo D';
+     b.title=side<0?'Anjo da esquerda':'Anjo da direita';
+     b.setAttribute('aria-label',b.title);
+     b.onclick=()=>focusDetail(false,angel===side?0:side);
+     angelButtons.push(b);zoomTools.append(b);
+   }
    root.append(zoomTools);
    $('#steps').hidden=true;
    door=document.createElement('button');door.id='door';door.innerHTML='<span>Abrir porta</span>';
@@ -193,7 +211,7 @@ function startTour(mode,root){
    if($('#album')?.open||church&&!entered||passage||fade)return;
    if(church&&['+','=','-','0'].includes(e.key)&&!e.ctrlKey&&!e.metaKey){
      e.preventDefault();
-     if(e.key==='0')focusDome(false);
+     if(e.key==='0')focusDetail(false);
      else magnify(e.key==='-'?1/1.18:1.18);
    }
    if(['ArrowDown','ArrowUp','ArrowRight','ArrowLeft'].includes(e.key)){
@@ -223,6 +241,12 @@ function startTour(mode,root){
    const ease=reduced.matches?1:1-Math.exp(-dt*5);
    pos+=(target-pos)*ease;yaw+=(viewX-yaw)*ease;pitch+=(viewY-pitch)*ease;
    if(church){
+     // Keep the same viewing distance when moving between the two plinths.
+     const glide=reduced.matches?1:1-Math.exp(-dt*3.65);
+     approach+=(Math.abs(angel)-approach)*glide;
+     if(Math.abs(approach-Math.abs(angel))<.001)approach=Math.abs(angel);
+     angelMix+=(angel-angelMix)*glide;
+     if(Math.abs(angelMix-angel)<.001)angelMix=angel;
      domeMix+=(Number(lookUp)-domeMix)*ease;
      if(Math.abs(domeMix-Number(lookUp))<.001)domeMix=Number(lookUp);
      zoom+=(zoomTarget-zoom)*ease;
@@ -248,7 +272,7 @@ function startTour(mode,root){
      if(f===1){fade=null;if(target===0)door.hidden=false}
    }
    narrate();
-   animate(pos,yaw,pitch,reduced.matches?0:time,open,domeMix);
+   animate(pos,yaw,pitch,reduced.matches?0:time,open,domeMix,angelMix,approach);
    if(entered)plan.face(cam.rotation.y);
    if(church&&!door.hidden){
      cam.updateMatrixWorld();

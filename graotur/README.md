@@ -10,6 +10,8 @@ Um gesto longo vindo das placas para na História. Outro gesto leva ao mapa. Os 
 
 Na Matriz, a parada Altar da capela permite olhar para o medalhão do forro. As fotos [003](album/003.jpg) e [006](album/006.jpg) mostram a pintura e sua posição em relação às tábuas azuis.
 
+Na mesma parada, toque em “Anjo E” ou “Anjo D” para chegar perto de cada escultura. Arraste para mudar o ângulo. Toque novamente no anjo selecionado ou em Recentrar para voltar. Os volumes foram desenhados a partir dos contornos da [foto 001](album/001.jpg). As profundidades e as partes fora do enquadramento são estimativas.
+
 Na parada Altar, escolha “Ver a pomba” para olhar de perto a pintura do Espírito Santo no forro da capela-mor. A planta se recolhe para deixar as asas à vista. Use “Voltar ao altar” para recuperar o enquadramento anterior. A abóbada usa a [foto 023](album/023.jpg) e os quatro nichos seguem a [foto 028](album/028.jpg).
 
 Na Prefeitura, alterne entre “Ver a praça” e “Ver a fachada”. O modelo reserva o espaço da Praça Coronel Janjão segundo o [contorno no OpenStreetMap](https://www.openstreetmap.org/way/1046910294) e a [vista aérea do cruzamento](https://www.google.com/maps/@-16.561634823723452,-42.89244964058107,102m/data=!3m1!1e3?hl=pt-BR). O desenho dos canteiros, o mobiliário, a vegetação e o alinhamento das fachadas são aproximações.

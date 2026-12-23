@@ -845,6 +845,103 @@ function basilica({T,world,cam,between,rand,particles,draw,mobile}){
    box(chapelX+side*.309,5.048,panelZ,.006,.009,panelLength+.007,gold);
    box(chapelX,5.048,panelZ+side*(panelLength/2-.001),.619,.009,.006,gold);
  }
+ // The two kneeling angels in 001. Cross sections follow the outlines in
+ // the original plate. Keep the wings behind the shoulders and the hands
+ // in front of the drapery. The camera sees a fixed, closed surface.
+ function chapelAngel(side,x){
+   const left=side<0,origin=left?126:1170,foot=left?1582:1544;
+   const positions=[],colors=[],uv=[],indices=[],segments=24;
+   const unit=.00196,angle=-side*.24;
+   // Rows: source y, left and right contours, depth centre, half depth.
+   // For the missing edge of the right figure, use the visible wing as a
+   // colour reference and tuck the far arm behind the hands.
+   function loft(rows,part=''){
+     for(let j=0;j<rows.length;j++){
+       const [y,l,r,z,d]=rows[j];
+       const start=positions.length/3;
+       for(let i=0;i<segments;i++){
+         const t=2*pi*i/segments,s=Math.sin(t),c=Math.cos(t);
+         const px=(l+r+(r-l)*s)*.5;
+         const u=px-origin,v=z+d*c;
+         positions.push(x+unit*(u*Math.cos(angle)+v*Math.sin(angle))/breadth,
+           1.236+(foot-y)*unit,-24.681+unit*(v*Math.cos(angle)-u*Math.sin(angle)));
+         let tx=px;
+         if(part==='wing')tx=1126-6*s;
+         else if(part==='arm')tx=1137-5*s;
+         else if(px>1197)tx=1197-(px-1197)*.65;
+         const ty=part==='wing'?1278+(y-1251)*.28:part==='arm'?1327+(y-1308)*.33:y;
+         uv.push(tx/1200,1-ty/1600);
+         const shade=(.56+.44*c)*1.18;
+         colors.push(shade,shade,shade);
+       }
+       if(!j)continue;
+       for(let i=0;i<segments;i++){
+         const a=start+i,b=start+(i+1)%segments;
+         indices.push(a,b,a-segments,b,b-segments,a-segments);
+       }
+     }
+   }
+   if(left){
+     loft([[1289,91,91,-23,0],[1297,79,95,-27,6],[1329,66,107,-30,14],
+       [1374,61,106,-32,17],[1430,65,99,-33,15],[1475,77,102,-28,10],[1500,96,96,-23,0]]);
+     loft([[1267,153,153,2,0],[1271,143,162,1,13],[1283,133,166,1,20],
+       [1294,126,163,1,23],[1309,112,148,0,22],[1323,100,139,-4,17],[1343,89,115,-9,12],[1363,93,93,-10,0]]);
+     loft([[1307,146,146,1,0],[1322,130,152,0,14],[1335,108,164,0,24],
+       [1352,102,168,1,31],[1382,99,154,2,29],[1409,89,158,0,32],
+       [1421,87,164,0,36],[1443,89,178,9,45],[1459,93,176,10,41],
+       [1484,100,166,10,31],[1500,87,160,5,22],[1516,134,168,6,11],[1518,150,150,5,0]]);
+     loft([[1335,112,112,14,0],[1344,101,118,18,10],[1378,101,117,24,11],
+       [1387,102,131,28,12],[1401,108,119,27,6],[1403,112,112,25,0]]);
+     loft([[1347,152,152,34,0],[1355,144,155,36,7],[1369,138,151,38,9],
+       [1383,110,140,37,11],[1397,106,121,35,9],[1402,111,111,28,0]]);
+     loft([[1345,164,164,-3,0],[1364,154,173,6,10],[1378,153,173,12,11],[1380,165,165,8,0]]);
+     loft([[1485,101,101,-8,0],[1496,80,104,-9,14],[1504,68,97,-11,12],
+       [1512,62,77,-12,9],[1526,61,70,-14,6],[1537,59,59,-15,0]]);
+     loft([[1497,121,121,28,0],[1503,113,131,33,8],[1519,115,129,35,9],[1521,122,122,35,0]]);
+     loft([[1506,123,123,0,0],[1521,82,161,0,36],[1536,79,176,0,45],
+       [1558,70,184,0,54],[1564,69,185,0,55],[1578,68,186,0,55],[1582,127,127,0,0]]);
+   }else{
+     loft([[1250,1127,1127,-24,0],[1270,1119,1131,-26,6],[1310,1115,1145,-29,13],
+       [1370,1120,1140,-30,11],[1401,1124,1124,-29,0]]);
+     loft([[1251,1231,1231,-29,0],[1290,1200,1239,-32,12],[1320,1176,1237,-30,16],
+       [1360,1172,1233,-30,15],[1413,1182,1219,-24,12],[1441,1184,1184,-18,0]],'wing');
+     loft([[1241,1156,1156,0,0],[1246,1141,1168,0,14],[1259,1138,1176,3,21],
+       [1273,1142,1181,4,22],[1287,1149,1189,0,18],[1304,1163,1198,-4,17],[1310,1182,1182,-7,0]]);
+     loft([[1284,1166,1166,0,0],[1297,1150,1190,0,17],[1308,1137,1201,1,29],
+       [1328,1135,1206,1,34],[1351,1131,1201,0,32],[1379,1128,1203,0,35],
+       [1401,1123,1207,1,40],[1414,1130,1202,6,42],[1430,1134,1191,8,36],
+       [1456,1137,1186,8,30],[1466,1147,1184,5,20],[1486,1166,1166,2,0]]);
+     loft([[1306,1140,1140,10,0],[1316,1133,1144,15,8],[1345,1127,1141,26,10],
+       [1359,1131,1159,31,12],[1372,1148,1180,35,10],[1381,1164,1184,38,9],[1395,1181,1181,39,0]]);
+     loft([[1307,1194,1194,3,0],[1316,1192,1207,10,9],[1349,1196,1213,18,11],
+       [1360,1189,1211,23,10],[1372,1181,1198,28,8],[1378,1183,1183,31,0]],'arm');
+     loft([[1456,1172,1172,23,0],[1466,1167,1182,29,7],[1480,1173,1190,33,10],[1489,1181,1181,32,0]]);
+     loft([[1477,1164,1164,0,0],[1489,1138,1196,0,31],[1506,1129,1208,0,40],
+       [1525,1119,1218,0,48],[1539,1120,1217,0,48],[1544,1169,1169,0,0]]);
+   }
+   // Overlapping gilded flight feathers follow the outer sweep of the wings.
+   const featherPoint=(u,y,v)=>[x+unit*(u*Math.cos(angle)+v*Math.sin(angle))/breadth,
+     1.236+(foot-y)*unit,-24.681+unit*(v*Math.cos(angle)-u*Math.sin(angle))];
+   for(let i=0;i<6;i++){
+     const tip=left?1487-13*i:1437-13*i;
+     const start=left?1319+12*i:1286+12*i;
+     let previous;
+     for(let k=0;k<=8;k++){
+       const t=k/8;
+       const u=side*(42+3*i+9*Math.sin(t*pi)-14*t*t);
+       const point=featherPoint(u,start+(tip-start)*t,-15+3*Math.sin(t*pi));
+       if(k)bar(previous,point,.0038,.005,i%2?'#b18848':'#77522b');
+       previous=point;
+     }
+   }
+   const g=new T.BufferGeometry();
+   g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+   g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+   g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+   g.setIndex(indices);
+   world.add(new T.Mesh(g,new T.MeshBasicMaterial({map:texture(1),vertexColors:true})));
+   rod(x,1.236,-24.681,.108,.118,.012,'#443325');
+ }
  for(const a of [-1,1]){
    const x=4.91+.658*a;
    rod(x,2.742,-25.123,.066,.075,1.379,'#f2ead6');
@@ -863,19 +960,7 @@ function basilica({T,world,cam,between,rand,particles,draw,mobile}){
      rod(plinth,y,-24.681,.143,.144,.092,ivory);
      box(plinth,y+(y<1?-.045:.045),-24.681,.312,.062,.32,ivory);
    }
-   const statue=photo(1,[1200,1600],a<0?[49,1251,201,1251,49,1578,201,1578]:
-     [1101,1235,1200,1235,1101,1541,1200,1541],plinth,1.551,-24.655,.28,.633);
-   statue.material.onBeforeCompile=shader=>{
-     shader.vertexShader='varying vec2 icon;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-       #include <begin_vertex>
-       icon=position.xy/vec2(.28,.633);
-     `);
-     shader.fragmentShader='varying vec2 icon;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-       #include <map_fragment>
-       float w=.401-.193*smoothstep(.28,.453,icon.y);
-       if(abs(icon.x)>w||length(vec2(icon.x, max(0.,icon.y-.39)*2.))>.448)discard;
-     `);
-   };
+   chapelAngel(a,plinth);
  }
  // Allow room between the wood kneeler and the lace-covered altar.
  box(4.91,.508,-24.797,2.556,.087,1.31,wood);
@@ -1005,12 +1090,20 @@ function basilica({T,world,cam,between,rand,particles,draw,mobile}){
    [0,1.64,5.57,.19,0],[-3.22,1.62,cam.aspect<.8?6.08:6.77,-.285,pi],[0,1.64,9.59,-.018,-pi/2],
    [4.91,2.125,-20.04,.043,0]
  ];
- return (p,x,y,t,open,domeMix=0)=>{
+ return (p,x,y,t,open,domeMix=0,angelMix=0,approach=0)=>{
    cam.layers.set(0);
    if(p>=3.5){
      const [cx,cy,cz,tilt,angle]=stops[Math.round(p)-4];
      const offset=Math.round(p)===14?Math.max(-1.16,Math.min(0,1.36-1.42/cam.aspect)):0;
      cam.position.set((cx+offset)*breadth,cy,cz);cam.rotation.set(tilt+y,x+angle,0,'YXZ');
+     if(Math.round(p)===15&&approach){
+       const yaw=x-.24*angelMix;
+       const distance=cam.aspect<.85?.83:.98;
+       cam.position.x+=1.079*breadth*angelMix+distance*Math.sin(yaw)*approach;
+       cam.position.z+=(-24.681+distance*Math.cos(yaw)-cz)*approach;
+       cam.position.y+=(1.57-cy)*approach;
+       cam.rotation.set(y+tilt*(1-approach),yaw,0,'YXZ');
+     }
      animarFachada(open,t,cz);
      halos.forEach(a=>a.quaternion.copy(cam.quaternion));return;
    }

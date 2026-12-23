@@ -99,6 +99,8 @@ body:has(#tour[open] .wine) :is(header,#tools3,#detail){animation:leaveFields .4
 #church-lens button{width:36px;height:36px;font-size:19px;border-radius:50%}
 #church-lens button:hover{background:#ab58261a}
 #church-lens .dome-view{width:auto;padding:0 13px;border-radius:24px;font:15px Georgia,serif;white-space:nowrap}
+#church-lens .angel-view{width:auto;padding:0 9px;white-space:nowrap;font:14px Georgia,serif;border-radius:24px}
+#church-lens .angel-view[aria-pressed=true]{color:var(--paper);background:var(--ink)}
 #church-memory .verse{font-size:clamp(18px,1.7vw,28px);text-wrap:balance;max-width:23em}
 @media(max-width:650px){
  #church-lens:not([hidden]){top:112px;left:12px}
