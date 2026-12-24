@@ -252,9 +252,20 @@ async function reliefAtlas(T,host,select,highlight){
    decoded=true;
    const c=$('#inset canvas'),top=new T.OrthographicCamera(-73,73,54,-54,1,400);
    top.position.set(-5,180,12);top.up.set(0,0,-1);top.lookAt(-5,0,12);
-   render.setSize(c.width,c.height,false);render.render(hotel,top);
-   c.getContext('2d').drawImage(view,0,0);
-   render.setSize(rt.width,rt.height,false);
+   // Keep the atlas drawing buffer intact. Resizing it twice in one frame
+   // can leave WebKit presenting an empty canvas after opening the inset.
+   const insetTarget=new T.WebGLRenderTarget(c.width,c.height);
+   const ctx=c.getContext('2d'),snapshot=ctx.createImageData(c.width,c.height);
+   try{
+     render.setRenderTarget(insetTarget);render.render(hotel,top);
+     const pixels=new Uint8Array(snapshot.data.length),stride=c.width*4;
+     render.readRenderTargetPixels(insetTarget,0,0,c.width,c.height,pixels);
+     // WebGL reads the bottom row first.
+     for(let y=0;y<c.height;y++)snapshot.data.set(pixels.subarray(y*stride,(y+1)*stride),(c.height-y-1)*stride);
+     ctx.putImageData(snapshot,0,0);
+   }finally{
+     render.setRenderTarget(null);insetTarget.dispose();
+   }
    hotel.position.copy(anchor);hotel.scale.setScalar(anchor.k);
    hotel.visible=false;city.add(hotel);
  }
@@ -502,6 +513,10 @@ async function reliefAtlas(T,host,select,highlight){
      const [u,v]=project(pt);visible.push([u,v,current]);
    }
    if(flight)draw();
+   else if(reduced.matches){
+     // Present the cached image once more when there's no animation loop.
+     requestAnimationFrame(()=>{if(!raf)render.render(post,plane)});
+   }
    else if(current===1&&local===1&&!reduced.matches&&!document.hidden&&document.body.dataset.step==='3'){
      waterTimer=setTimeout(()=>draw(false),zone<0?65:32);
    }
