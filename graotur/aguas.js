@@ -641,16 +641,17 @@
      btn.onclick=()=>select(place.id);
      panel.querySelector('nav').append(btn);return btn;
    });
-   let current,art,frame=0,last=0,turn,tilt,zoom,drag;
+   let current,art,frame=0,last=0,turn,tilt,zoom,drag,approachEnd=0;
    // Keep the near bank below the sightline at every zoom and aspect ratio.
    function limitTurn(value){
      const arc=current.id==='vau'?.46:current.id==='veu'?.36:.51;
      return current.angle+clamp(value-current.angle,-arc,arc);
    }
-   function reset(){turn=current.angle;tilt=current.tilt;zoom=1}
+   function reset(){turn=current.angle;tilt=current.tilt;zoom=1;approachEnd=0}
    function render(ts=0){
      if(!art||document.hidden)return;
-     const [x,y,z]=current.focus,r=current.range/zoom*max(1,1.03/cam.aspect);
+     const approach=reduce.matches?0:clamp((approachEnd-ts)/700,0,1);
+     const [x,y,z]=current.focus,r=current.range*(1+.2*approach**3)/zoom*max(1,1.03/cam.aspect);
      cam.position.set(x+sin(turn)*cos(tilt)*r,y+sin(tilt)*r,z+cos(turn)*cos(tilt)*r);
      cam.lookAt(x,y,z);
      art.time.value=reduce.matches?0:ts*.001;
@@ -679,13 +680,15 @@
      figure.querySelector('h3').textContent=current.name;
      panel.querySelector('p').textContent=current.description;
      link.textContent=current.source+' ↗';link.href=current.url;
-     const item=catalog.find(o=>o.name===(key==='veu'?'Cachoeira Véu das Noivas':place.name));
-     link.nextElementSibling?.remove();
-     if(item)link.after(guidePhotos(item));
+     placePhotos(place.id==='veu'?'Cachoeira Véu das Noivas':place.name);
      canvas.setAttribute('role','img');canvas.setAttribute('aria-label',current.name+' em 3D. Arraste pra mudar a vista.');
      if(engine){
-       art?.dispose();art=study(T,current);resize();
-       if(!reduce.matches)map.animate([{opacity:.22,transform:'scale(.972)'},{opacity:1,transform:'scale(1)'}],{duration:540,easing:'ease-out'});
+       art?.dispose();art=study(T,current);
+       if(!reduce.matches){
+         approachEnd=performance.now()+700;
+         map.animate([{opacity:.22},{opacity:1}],{duration:540,easing:'ease-out'});
+       }
+       resize();
      }else{
        map.textContent='Pra ver a maquete em 3D, abra a página num navegador com WebGL 2.';
        figure.querySelector('.water-controls').hidden=true;

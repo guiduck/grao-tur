@@ -1,11 +1,11 @@
-#atlas.water-view #detail>:not(.water-panel):not(#back),
+#atlas.water-view #detail>:not(.water-panel):not(.place-actions),
 .water-view #tools3,.water-view #paper,.water-view #mapSource{display:none}
 .water-view #relief{visibility:hidden;pointer-events:none}
 #atlas.water-view #detail:not([hidden]){
  width:37%;padding:13vh 4vw 5vh 1vw;overflow-y:auto;justify-content:flex-start;
  background:none;scrollbar-width:thin;overscroll-behavior:contain
 }
-.water-view #back{flex:none;margin-top:auto}
+.water-view .place-actions{flex:none;margin-top:auto}
 .water-panel{width:100%;margin:clamp(15px,3vh,42px) 0 auto}
 .water-panel>.small,.water-caption>.small{color:var(--red)}
 #detail .water-panel h2{margin:.28em 0 .55em;font-size:clamp(32px,3.55vw,70px)}

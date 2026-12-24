@@ -86,10 +86,8 @@ function choose(i,destination){
  $('#visit').textContent=id?({hotel:'Abrir o balneário',wine:'Passear entre as parreiras',church:'Ir à praça'}[id]+' →'):'Prosear com a gente →';
  $('#visit').onclick=()=>id==='hotel'?showInfo('about'):id?openTour(id):showInfo('contact');
  if(id==='hotel'&&!model)$('#visit').textContent='Sobre a Grão Tur →';
- if(i===7||i===10){
-   $('#visit').textContent='Ver imagens →';
-   $('#visit').onclick=()=>guidePhotos(catalog.find(o=>o.name===name)).click();
- }
+ $('#visit').hidden=i===7||i===10;
+ placePhotos(i===8?'Rua Direita e Casa da Cultura':name);
  if(i===6||i===9){
    $('#visit').textContent=i===6?'Conhecer a Praia do Vau →':'Ir à vinícola →';
    $('#visit').onclick=()=>{if(i===6){model?.visit(-1);choose(4,'vau')}else choose(2)};

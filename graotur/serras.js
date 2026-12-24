@@ -1,6 +1,7 @@
 // Offline surface in local metres. Only the 3D model receives vertical scale.
 // The profile, contour spacing and selected elevations use the unscaled samples.
 function serraTrilhas(canvas,svg,data){
+ const smallScreen=matchMedia('(max-width:640px) and (orientation:portrait),(max-height:590px) and (orientation:landscape) and (pointer:coarse)');
  const T=THREE,{x,z,step,w,h}=data;
  const decode=s=>Uint8Array.from(atob(s),v=>v.charCodeAt(0));
  const field=new Uint16Array(decode(data.surface).buffer),forest=decode(data.forest);
@@ -149,30 +150,44 @@ function serraTrilhas(canvas,svg,data){
    dot.style.display=progress<0?'none':'';
    if(progress>=0&&projected){dot.setAttribute('cx',projected[progress][0]);dot.setAttribute('cy',projected[progress][1])}
  }
- function draw(turn,tilt,progress=-1){
-   const C=Math.cos(heading+turn),S=Math.sin(heading+turn),st=Math.sin(tilt),ct=Math.cos(tilt);
+ function draw(turn,tilt,progress=-1,plan=null){
+   // Local X is east and Z is south. Looking straight down keeps north
+   // at the top and preserves horizontal distances on both renderers.
+   const C=plan?1:Math.cos(heading+turn),S=plan?0:Math.sin(heading+turn);
+   const st=plan?1:Math.sin(tilt),ct=plan?0:Math.cos(tilt);
    const screen=([u,H,v])=>[(u-originX)*C+(v-originZ)*S,((v-originZ)*C-(u-originX)*S)*st-(H-base)*stretch*ct];
    const path=route.map(screen);
    const bounds=[0,1].map(i=>{
      const a=path.map(p=>p[i]),l=Math.min(...a),r=Math.max(...a);
      return [(r+l)*.5,r-l];
    });
-   const [[cx,width],[cy,depth]]=bounds;
-   const scale=Math.min(780/width,435/depth,1080/span);
-   const px=([u,v])=>[500+(u-cx)*scale,354+(v-cy)*scale];
+   const [[mx,width],[my,depth]]=bounds;
+   // Fit the relief and its SVG overlay to the same visible area, including
+   // wider, shallow canvases on phones. Keep the desktop view at 1000 × 700.
+   const mobile=!plan&&smallScreen.matches;
+   const vh=mobile?1000*canvas.clientHeight/Math.max(1,canvas.clientWidth):700;
+   const center=vh/2+4;
+   svg.setAttribute('viewBox','0 0 1000 '+vh);
+   const scale=plan?Math.min(860/width,520/depth)*plan.zoom:mobile?
+     Math.min(860/width,Math.max(1,vh*.78-44)/depth,1160/span):Math.min(780/width,435/depth,1080/span);
+   const cx=mx-(plan?.x||0)/scale,cy=my-(plan?.y||0)/scale;
+   const px=([u,v])=>[500+(u-cx)*scale,center+(v-cy)*scale];
    if(gpu){
-     const mid=base*stretch;
+     const mid=base*(plan?1:stretch);
+     model.scale.y=plan?1:stretch;
+     canopy.visible=!plan;
+     cam.up.set(0,plan?0:1,plan?-1:0);
      cam.position.set(originX-S*ct*30000,mid+st*30000,originZ+C*ct*30000);
      cam.lookAt(originX,mid,originZ);
      cam.left=cx-500/scale;cam.right=cx+500/scale;
-     cam.top=354/scale-cy;cam.bottom=-346/scale-cy;
+     cam.top=center/scale-cy;cam.bottom=(center-vh)/scale-cy;
      cam.updateProjectionMatrix();
      gpu.render(scene,cam);
    }else{
-     ctx.setTransform(canvas.width/1000,0,0,canvas.height/700,0,0);
-     ctx.clearRect(0,0,1000,700);
+     ctx.setTransform(canvas.width/1000,0,0,canvas.height/vh,0,0);
+     ctx.clearRect(0,0,1000,vh);
      for(let j=-700;j<700;j+=7)for(let i=-510;i<510;i+=7){
-       const a=cx+i/scale,d=j/scale,u=originX+a*C-d*S,v=originZ+a*S+d*C;
+       const a=cx+i/scale,d=(plan?cy:0)+j/scale,u=originX+a*C-d*S,v=originZ+a*S+d*C;
        const y=px(screen([u,height(u,v),v]))[1];
        ctx.fillStyle='rgb('+palette[field[cell(u,v)]>>11].map(n=>Math.round(n*255)).join(',')+')';
        ctx.fillRect(i+500,y,8,10);
@@ -182,6 +197,7 @@ function serraTrilhas(canvas,svg,data){
    for(const el of svg.querySelectorAll('path'))el.setAttribute('d',d);
    svg.querySelectorAll('g').forEach((g,i)=>g.setAttribute('transform','translate('+pts[i?pts.length-1:0].join(' ')+')'));
    projected=pts;probe(progress);
+   return scale;
  }
  return {build,draw,probe,dispose(){clear();ground.dispose();foliage.dispose();gpu?.dispose();gpu?.forceContextLoss()}};
 }

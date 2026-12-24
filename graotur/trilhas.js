@@ -26,10 +26,12 @@
      '<path stroke="#fff6da" stroke-width="10"/><path stroke="#a33b23" stroke-width="5" pathLength="1"/>'+
      '<g><circle r="11"/><circle fill="var(--red)" r="4"/></g>'+
      '<g><circle r="6"/><line y2="-39" stroke-width="3"/><polygon points="0,-39 33,-31 0,-21" fill="var(--red)"/></g>'+
-     '<circle class="probe" r="10" fill="var(--red)" stroke="var(--paper)" stroke-width="4"/></svg></div>'+
+     '<circle class="probe" r="10" fill="var(--red)" stroke="var(--paper)" stroke-width="4"/></svg>'+
+     '<div class="track-north" aria-label="Norte">N</div><div class="track-scale"></div></div>'+
      '<div class="track-key"><b></b><span>Árvores</span><span>Arbustos</span><span>Campos</span></div>'+
      '<div class="track-controls"><button type="button" aria-label="Girar a vista pra esquerda">↶</button>'+
-     '<button type="button" class="small">Recentrar</button><button type="button" aria-label="Girar a vista pra direita">↷</button></div>'+
+     '<button type="button" class="small">Recentrar</button><button type="button" aria-label="Girar a vista pra direita">↷</button>'+
+     '<div class="track-mode" role="group" aria-label="Vista da trilha"><button type="button" aria-label="Mapa 2D visto de cima" aria-pressed="false">2D</button><button type="button" aria-label="Relevo 3D" aria-pressed="true">3D</button></div></div>'+
      '<small></small>';
    panel.innerHTML='<div class="small">Parque Estadual de Grão Mogol</div><h2>Trilhas da serra</h2>'+
      '<nav aria-label="Trilhas do parque"></nav><div class="track-info" aria-live="polite"></div>'+
@@ -40,6 +42,11 @@
    const info=panel.querySelector('.track-info'),map=figure.querySelector('.track-map');
    const canvas=map.querySelector('canvas'),line=map.querySelector('svg');
    let viewer,index=2,angle=.21,tilt=.72,probe=-1,frame=0,drag,stopped=false;
+   const plan={zoom:1,x:0,y:0};
+   let flat=false;
+   const [left,reset,right]=figure.querySelectorAll('.track-controls>button');
+   const [mode2,mode3]=figure.querySelectorAll('.track-mode button');
+   const ruler=figure.querySelector('.track-scale');
    const buttons=paths.slice(1).map(([name],i)=>{
      const btn=document.createElement('button');btn.type='button';
      btn.innerHTML='<span>0'+(i+1)+'</span>'+name+'<i aria-hidden="true">↗</i>';
@@ -47,8 +54,42 @@
      panel.querySelector('nav').append(btn);
      return btn;
    });
+   function render(){
+     if(!viewer)return;
+     const scale=viewer.draw(angle,tilt,probe,flat?plan:null);
+     if(flat){
+       const metres=[5000,2000,1000,500,200,100,50,20,10].find(n=>n*scale<=200)||10;
+       ruler.style.setProperty('--bar',metres*scale/1000);
+       ruler.textContent=metres>=1000?metres/1000+' km':metres+' m';
+     }
+   }
    function paint(){
-     if(!frame)frame=requestAnimationFrame(()=>{frame=0;viewer?.draw(angle,tilt,probe)});
+     if(!frame)frame=requestAnimationFrame(()=>{frame=0;render()});
+   }
+   const resize=new ResizeObserver(paint);
+   resize.observe(canvas);
+   function describe(){
+     figure.querySelector('small').textContent=flat?'Norte pra cima · Curvas de nível a cada 25 m':
+       'Relevo ampliado '+map.dataset.stretch+'× na vertical · Arraste pra girar';
+     map.setAttribute('aria-label',paths[index][0]+(flat?', mapa visto de cima, norte pra cima.':', relevo em 3D.')+' Caminho marcado em vermelho.');
+   }
+   function mode(isFlat){
+     if(!viewer||flat===isFlat)return;
+     flat=isFlat;drag=null;
+     figure.classList.toggle('top-down',flat);
+     mode2.setAttribute('aria-pressed',flat);mode3.setAttribute('aria-pressed',!flat);
+     left.textContent=flat?'−':'↶';right.textContent=flat?'+':'↷';
+     left.setAttribute('aria-label',flat?'Afastar o mapa':'Girar a vista pra esquerda');
+     right.setAttribute('aria-label',flat?'Aproximar o mapa':'Girar a vista pra direita');
+     describe();render();
+   }
+   mode2.onclick=()=>mode(true);mode3.onclick=()=>mode(false);
+   function zoom(factor){
+     const next=clamp(plan.zoom*factor,1,4),ratio=next/plan.zoom;
+     plan.zoom=next;
+     plan.x=clamp(plan.x*ratio,-500*(next-1),500*(next-1));
+     plan.y=clamp(plan.y*ratio,-350*(next-1),350*(next-1));
+     paint();
    }
    function profile({route,min,max}){
      const block=document.createElement('div');block.className='track-profile';
@@ -75,30 +116,43 @@
      index=i;
      if(!viewer)return;
      angle=.21;tilt=.72;probe=-1;drag=null;
+     Object.assign(plan,{zoom:1,x:0,y:0});
      const [name,desc,distance,peak,source,url]=paths[i],terrain=viewer.build(i);
      buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k+1===i)));
      figure.querySelector('.small').textContent='Percurso 0'+i+' · '+provenance[i];
      figure.querySelector('h3').textContent=[null,'Trilha da Cavalhada','Trilha do Barão','Trilha da Tropa','Curral de Pedras','Ruínas do Deodato'][i];
      figure.querySelector('.track-key b').textContent=terrain.biome;
-     figure.querySelector('small').textContent='Relevo ampliado '+terrain.stretch+'× na vertical · Arraste pra girar';
+     map.dataset.stretch=terrain.stretch;
+     const album={2:'Trilha do Barão',3:'Ruínas da Tropa'}[i];
+     placePhotos(album||'Parque Estadual de Grão Mogol',undefined,null,album?'Fotos':'Fotos do parque');
      info.innerHTML=(distance?'<div class="track-stats"><div><span>Distância registrada</span>'+distance+'</div><div><span>Máxima registrada</span>'+peak+'</div></div>':'')+
        '<p>'+desc+'</p>'+(url?'<a target="_blank" rel="noopener" href="'+url+'">'+source+' ↗</a>':'');
      profile(terrain);
      map.setAttribute('role','img');
-     map.setAttribute('aria-label',name+', vista da serra com o caminho marcado em vermelho.');
-     line.classList.remove('traced');viewer.draw(angle,tilt);
+     describe();
+     line.classList.remove('traced');render();
      void line.getBoundingClientRect();line.classList.add('traced');
      if(!matchMedia('(prefers-reduced-motion: reduce)').matches)map.animate([{opacity:.36,transform:'scale(.966)'},{opacity:1,transform:'scale(1)'}],{duration:430,easing:'ease-out'});
    }
-   figure.querySelectorAll('button').forEach((button,i)=>{
-     button.onclick=()=>{angle=i===1?.21:clamp(angle+(i-1)*.28,-1.35,1.35);if(i===1)tilt=.72;paint()};
-   });
+   left.onclick=()=>{if(flat)return zoom(1/1.5);angle=Math.max(-1.35,angle-.28);paint()};
+   right.onclick=()=>{if(flat)return zoom(1.5);angle=Math.min(1.35,angle+.28);paint()};
+   reset.onclick=()=>{
+     if(flat)Object.assign(plan,{zoom:1,x:0,y:0});
+     else {angle=.21;tilt=.72}
+     paint();
+   };
    map.onpointerdown=e=>{
      if(!e.isPrimary)return;
-     map.setPointerCapture(e.pointerId);drag=[angle,tilt,e.clientX,e.clientY];
+     map.setPointerCapture(e.pointerId);drag=[angle,tilt,e.clientX,e.clientY,plan.x,plan.y];
    };
    map.onpointermove=e=>{
      if(!drag||!e.isPrimary)return;
+     if(flat){
+       const k=1000/line.clientWidth,dx=500*(plan.zoom-1),dy=350*(plan.zoom-1);
+       plan.x=clamp(drag[4]+(e.clientX-drag[2])*k,-dx,dx);
+       plan.y=clamp(drag[5]+(e.clientY-drag[3])*k,-dy,dy);
+       paint();return;
+     }
      angle=clamp(drag[0]+(e.clientX-drag[2])*.006,-1.35,1.35);
      tilt=clamp(drag[1]+(e.clientY-drag[3])*.005,.42,1.31);paint();
    };
@@ -115,7 +169,7 @@
      figure.querySelector('.small').textContent='O relevo não abriu. Volte ao mapa e tente mais uma vez.';
    });
    unmount=()=>{
-     stopped=true;cancelAnimationFrame(frame);viewer?.dispose();
+     stopped=true;resize.disconnect();cancelAnimationFrame(frame);viewer?.dispose();
      host.classList.remove('track-view');detail.removeEventListener('wheel',isolate);
      figure.remove();panel.remove();
    };

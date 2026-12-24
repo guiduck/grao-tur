@@ -549,10 +549,14 @@ async function reliefAtlas(T,host,select,highlight){
    if(color)atlas.insertBefore(inset,$('#orbitBar'));
    else {detail.insertBefore(inset,$('#visit'));fold(false)}
    little.forEach((b,i)=>b.setAttribute('aria-current',i===zone?'location':'false'));
-   $('#visit').hidden=local;
+   $('#visit').hidden=local||current===7||current===10;
    $('#orbitBar').hidden=!color;
    hover=-1;
-   if(color)$('#orbitBar span').textContent=regions[zone][0];
+   if(color){
+     $('#orbitBar span').textContent=regions[zone][0];
+     const shot=[4,40,47,null,83,105,87,171,152,null][zone];
+     placePhotos(spots[1][2],$('#orbitBar'),shot?'corrego-'+shot:null);
+   }
  }
  async function visit(i){
    const token=++job;

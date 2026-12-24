@@ -52,10 +52,11 @@ function churchPlan(root,buttons){
        if(innerWidth>640&&innerHeight>535)toggle(true);
      }
    },
-   select(i){
-     if(i===0){toggle(innerWidth>640&&innerHeight>535);return}
+   select(i,arriving){
+     if(i===0)return;
      active=i;display(levels[1].includes(i)?1:0);
-     if(innerWidth<=640||innerHeight<=535)toggle(false);
+     if(arriving){toggle(true);root.scrollTop=0}
+     else if(innerWidth<=760||innerHeight<=550)toggle(false);
      buttons[i].style.setProperty('--bearing',heading+'rad');
    },
    face(angle){

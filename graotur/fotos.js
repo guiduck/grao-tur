@@ -66,7 +66,7 @@ const guidePhotos=(()=>{
    const {left,right,top,bottom}=dialog.getBoundingClientRect();
    if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)dialog.close();
  };
- return o=>{
+ return (o,first)=>{
    const pictures=exhibits[o.name];
    if(!pictures){
      const a=document.createElement('a');
@@ -77,7 +77,7 @@ const guidePhotos=(()=>{
    const b=document.createElement('button');
    b.type='button';b.textContent='Ver imagens';b.setAttribute('aria-haspopup','dialog');
    b.onclick=()=>{
-     album=pictures;place=o.name;index=0;
+     album=pictures;place=o.name;index=first?Math.max(0,pictures.indexOf(local(first)[0])):0;
      dialog.querySelector('h3').textContent=place;
      const site=album[0];
      credit.hidden=site.startsWith('graotur/');
@@ -91,3 +91,14 @@ const guidePhotos=(()=>{
    return b;
  };
 })();
+
+function placePhotos(name,container=$('.place-actions'),first,label='Fotos'){
+ container.querySelector('.photo-shortcut')?.remove();
+ const item=catalog.find(o=>o.name===name);
+ if(!item)return;
+ const button=guidePhotos(item,first);
+ button.className='photo-shortcut';
+ button.textContent=label;
+ button.setAttribute('aria-label','Ver fotos de '+name);
+ container.append(button);
+}

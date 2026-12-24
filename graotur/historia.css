@@ -14,7 +14,7 @@ body.reading .home{visibility:visible}
 .chronicle .series{order:-1;display:flex;align-items:center;gap:1.3em}
 .chronicle .series:before{content:"";width:8px;height:8px;transform:rotate(45deg);background:var(--red)}
 .chapter{width:44%;max-width:30em;max-height:100%;overflow-y:auto;scrollbar-width:thin}
-.chapter .era{display:flex;align-items:center;color:var(--red);gap:1em}
+.chapter .era{display:flex;align-items:center;color:var(--red);gap:1em;font-size:clamp(9.5px,.78vw,14px);margin-top:clamp(8px,1.6svh,20px)}
 .chapter .era:after{content:"";width:36px;height:1px;background:currentColor}
 .chapter h2{font-size:clamp(40px,4.8vw,72px);max-width:9em;margin:.3em 0 .4em}
 .chapter p:not(.small){font-size:clamp(16px,1.46vw,21px);line-height:1.55;margin:0;text-wrap:pretty}
@@ -74,6 +74,7 @@ body.reading .home{visibility:visible}
  .chronicle{padding:68px 5% 8px;gap:6px;grid-template-rows:0 minmax(0,1fr) 42px}
  .chronicle .series,.history-map{display:none}
  .chapter{width:58%;margin:0;grid-row:2}
+ .chapter .era{margin-top:0}
  .chapter h2{font-size:clamp(21px,6.4vh,36px);max-width:none}
  .chapter p:not(.small){font-size:clamp(12px,3.5vh,16px);line-height:1.29}
  .chronicle nav{justify-self:start}

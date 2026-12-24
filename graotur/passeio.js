@@ -112,12 +112,13 @@ function startTour(mode,root){
    }));
    exitTimer=setTimeout(reveal,720);
  }
- function jump(n){
+ function jump(n,arriving=false){
    if(passage||fade)return;
    n=Math.max(0,Math.min(stops.length-1,n));
    if(church){
      if(!entered&&n>0)return;
      focusDetail(false);
+     if(n>0&&!arriving)zoomTarget=1.12;
      angelButtons.forEach(b=>b.hidden=n!==15);
      domeButton.hidden=n!==3;
      zoomTools.hidden=n===0;
@@ -130,7 +131,7 @@ function startTour(mode,root){
      }
    }
    target=n;
-   plan?.select(n);
+   plan?.select(n,arriving);
    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',Math.round(target)===i));
    draw();
  }
@@ -262,7 +263,7 @@ function startTour(mode,root){
      pitch=passage.pitch*(1-T.MathUtils.smoothstep(f,0,.32));
      open=T.MathUtils.smoothstep(f,.18,.68);
      if(f===1){
-       passage=null;entered=true;$('#steps').hidden=false;jump(1);
+       passage=null;entered=true;$('#steps').hidden=false;jump(1,true);
      }
    }
    if(fade){
@@ -294,7 +295,7 @@ function startTour(mode,root){
    resources.forEach(r=>r.dispose());renderer.dispose();renderer.forceContextLoss();
  };
  function album(){
-   const photos=[['067','Fachada ao anoitecer'],['063','Corredor central'],['046','Galeria e balaústres'],['089','Madeiramento do telhado'],['065','Arco de pedra'],['039','Altar lateral'],['023','Pintura da abóbada'],['028','Altar-mor'],['024','Santo Antônio'],['034','Arco e pintura da abóbada'],['036','Retábulo lateral'],['044','Pia batismal'],['043','Nicho de madeira'],['082','Vista da galeria'],['006','Bancos da capela'],['001','Altar da capela'],['061','Homenagem ao padre Oswaldo Simões'],['064','Sob o coro'],['084','Acesso lateral'],['085','Escada da galeria'],['087','Balaustrada e escada'],['091','A nave vista do alto']];
+   const photos=[['067','Fachada ao anoitecer'],['063','Corredor central'],['046','Galeria e balaústres'],['089','Madeiramento do telhado'],['065','Arco de pedra'],['039','Altar lateral'],['023','Pintura da abóbada'],['028','Altar-mor'],['024','Santo Antônio'],['034','Arco e pintura da abóbada'],['036','Retábulo lateral'],['044','Pia batismal'],['043','Nicho de madeira'],['082','Vista da galeria'],['006','Bancos da capela'],['001','Altar da capela'],['061','Homenagem ao padre Oswaldo Simões'],['064','Sob o coro'],['084','Acesso lateral'],['085','Escada da galeria'],['087','Balaustrada e escada'],['091','Bancos do coro'],['005','Dependências laterais'],['041','Corredor da nave'],['051','Galeria da igreja'],['092','Púlpito de madeira'],['086','A nave vista do alto']];
    root.insertAdjacentHTML('beforeend','<button id="photos" class="small">Fotos</button><dialog id="album"><button class="close" aria-label="Fechar fotos">×</button><img><div><button aria-label="Anterior">←</button><span></span><button aria-label="Próxima">→</button></div></dialog>');
    let i=0;const panel=$('#album');
    function photo(n){
@@ -302,7 +303,12 @@ function startTour(mode,root){
      const [file,alt]=photos[i];$('#album img').src='graotur/album/'+file+'.jpg';$('#album img').alt=alt;
      $('#album span').textContent=(i+1)+' / '+photos.length+' · '+alt;
    }
-   $('#photos').onclick=()=>{photo(i);panel.showModal()};
+   const firstByStop=['067','063','065','028','006','005','082','091','051','064','092','092','041','044','061','001'];
+   $('#photos').onclick=()=>{
+     const file=lookUp?'023':firstByStop[target];
+     photo(Math.max(0,photos.findIndex(([id])=>id===file)));
+     panel.showModal();
+   };
    $('#album .close').onclick=()=>panel.close();panel.onclose=draw;
    $('#album div button').onclick=()=>photo(i-1);$('#album div button:last-child').onclick=()=>photo(i+1);
    panel.onkeydown=e=>{if(e.key==='ArrowRight')photo(i+1);if(e.key==='ArrowLeft')photo(i-1)};
